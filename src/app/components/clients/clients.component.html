@@ -1,0 +1,16 @@
+<section>
+  <div class="wrap">
+    <h2 class="client-list-title">Our Client List</h2>
+    <ul class="client-list">
+      <li *ngFor="let client of clients">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 16V9a2 2 0 0 1 2-2h9l4 4v5"></path>
+          <path d="M3 16h16"></path>
+          <circle cx="7" cy="16" r="1.5"></circle>
+          <circle cx="17" cy="16" r="1.5"></circle>
+        </svg>
+        <span>{{ client }}</span>
+      </li>
+    </ul>
+  </div>
+</section>

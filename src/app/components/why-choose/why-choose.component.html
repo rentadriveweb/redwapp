@@ -1,0 +1,20 @@
+<section class="section-grey">
+  <div class="wrap">
+    <h2 class="sec-title">Why Choose Us?</h2>
+    <p class="sec-sub">
+      More than 150 cars in Bangalore &amp; other cities with collaboration in Mumbai, Pune,
+      Bangalore, Delhi, Gurgaon, Chennai, Ahmedabad, and other 25 TIER-2 cities across India.
+    </p>
+    <div class="why-row">
+      <div class="why-item2" *ngFor="let item of items">
+        <div class="icon-ring">
+          <img [ngSrc]="item.icon" alt="" width="44" height="44" loading="lazy">
+        </div>
+        <div>
+          <h4>{{ item.title }}</h4>
+          <p>{{ item.text }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

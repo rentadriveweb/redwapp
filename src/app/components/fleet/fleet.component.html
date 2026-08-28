@@ -1,0 +1,50 @@
+<section id="fleet" style="background:var(--grey-bg);">
+  <div class="wrap">
+    <h2 class="sec-title">Our Vehicles</h2>
+    <p class="sec-sub">We provide vehicles to meet all needs, of individuals and corporates — every vehicle air-conditioned, inspected, and certified fit before it goes to a client.</p>
+
+    <div class="fleet-tabs">
+      <button
+        *ngFor="let category of categories"
+        class="fleet-tab"
+        [class.active]="activeCategory === category"
+        (click)="selectCategory(category)">
+        {{ category === 'Bus' ? 'Full Size / Bus' : category }}
+      </button>
+    </div>
+
+    <div class="fleet-loading" *ngIf="loading">Loading the fleet…</div>
+    <div class="fleet-error" *ngIf="error">
+      Couldn't reach the fleet service. Make sure the RentADrive.Api backend is running.
+    </div>
+
+    <div class="fleet-grid" *ngIf="!loading && !error">
+      <div class="car-card" *ngFor="let vehicle of visibleVehicles">
+        <img [ngSrc]="localImage(vehicle)" [alt]="vehicle.name + ' available for rent in Bangalore'" width="480" height="336" loading="lazy">
+        <div class="car-body">
+          <h4>{{ vehicle.name }}</h4>
+
+          <ng-container *ngIf="vehicle.price8Hr as p8">
+            <div class="price">₹{{ p8 | number }} <small>for 8 hrs</small></div>
+            <div class="car-meta">
+              <span>Extra Hours: ₹{{ vehicle.extraHourRate | number }}</span>
+              <span>Extra kms: ₹{{ vehicle.extraKmRate | number }}</span>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="!vehicle.price8Hr">
+            <div class="price" *ngIf="vehicle.pricePerDayNonAc; else dayOnly">
+              AC ₹{{ vehicle.pricePerDay | number }} <small>/ non-AC ₹{{ vehicle.pricePerDayNonAc | number }} per day</small>
+            </div>
+            <ng-template #dayOnly>
+              <div class="price">₹{{ vehicle.pricePerDay | number }} <small>per day</small></div>
+            </ng-template>
+            <p class="car-meta" *ngIf="vehicle.note">{{ vehicle.note }}</p>
+          </ng-container>
+
+          <a routerLink="/contact" class="btn btn-orange" (click)="trackEnquiry(vehicle)">Book Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

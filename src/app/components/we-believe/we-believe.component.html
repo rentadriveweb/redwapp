@@ -1,0 +1,12 @@
+<section>
+  <div class="wrap">
+    <h2 class="sec-title">We Believe</h2>
+    <p class="sec-sub">The standards we hold ourselves to on every single trip.</p>
+    <div class="believe-grid">
+      <div class="believe-card" *ngFor="let item of items">
+        <img [ngSrc]="item.icon" alt="" width="96" height="96" loading="lazy">
+        <p>{{ item.text }}</p>
+      </div>
+    </div>
+  </div>
+</section>

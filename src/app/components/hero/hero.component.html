@@ -1,0 +1,21 @@
+<section
+  class="hero has-photo"
+  id="top"
+  style="--hero-photo:url('assets/images/hero-bg.jpg')">
+  <div class="wrap">
+    <div class="hero-inner">
+      <h1>Your Journey,<br>Our Commitment</h1>
+      <p class="lede">
+        Rent A Drive was started in the year 2003 with the vision of providing reliable and
+        cost effective services with core focus on customer experience.
+      </p>
+      <div class="hero-btns">
+        <a href="tel:+919900010356" class="btn btn-orange" (click)="trackCall()">Contact Now</a>
+        <a routerLink="/fleet" class="btn btn-outline">Our Vehicles</a>
+        <a [href]="whatsappLink" target="_blank" rel="noopener" class="btn btn-whatsapp" (click)="trackWhatsApp()">
+          WhatsApp Us
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

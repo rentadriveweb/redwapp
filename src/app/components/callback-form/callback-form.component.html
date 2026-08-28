@@ -1,0 +1,38 @@
+<section class="callback">
+  <div class="wrap">
+    <h2 class="sec-title">Request Call Back</h2>
+    <p class="sec-sub">Please fill in your details below and we'll get in touch.</p>
+    <div class="callback-box">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="field">
+          <label for="name">Name *</label>
+          <input type="text" id="name" formControlName="name">
+          <div class="error" *ngIf="f['name'].invalid && f['name'].touched">Please enter your name.</div>
+        </div>
+        <div class="field">
+          <label for="email">Email *</label>
+          <input type="email" id="email" formControlName="email">
+          <div class="error" *ngIf="f['email'].invalid && f['email'].touched">Please enter a valid email.</div>
+        </div>
+        <div class="field">
+          <label for="phone">Contact Number *</label>
+          <input type="tel" id="phone" formControlName="phone">
+          <div class="error" *ngIf="f['phone'].invalid && f['phone'].touched">Please enter a valid phone number.</div>
+        </div>
+        <div class="field">
+          <label for="message">Your Message *</label>
+          <textarea id="message" formControlName="message"></textarea>
+          <div class="error" *ngIf="f['message'].invalid && f['message'].touched">Please add a short message.</div>
+        </div>
+        <button type="submit" class="btn btn-orange" style="width:100%;" [disabled]="submitting">
+          {{ submitting ? 'Sending…' : 'Send Request' }}
+        </button>
+        <p class="form-msg" [class.show]="resultMessage" [class.error-msg]="resultIsError" role="status" aria-live="polite">{{ resultMessage }}</p>
+        <a *ngIf="whatsappFallbackLink" [href]="whatsappFallbackLink" target="_blank" rel="noopener"
+           class="btn btn-whatsapp" style="width:100%; text-align:center; margin-top:10px;">
+          Send via WhatsApp instead
+        </a>
+      </form>
+    </div>
+  </div>
+</section>

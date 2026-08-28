@@ -1,0 +1,8 @@
+/
+/about
+/fleet
+/services
+/contact
+/blog
+/terms
+/privacy

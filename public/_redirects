@@ -1,0 +1,7 @@
+# Cloudflare Pages SPA fallback.
+# Every known route (/, /about, /fleet, /services, /contact, /blog, /terms, /privacy)
+# is prerendered to real static HTML at build time, so it's served directly and
+# doesn't hit this rule. This just catches anything else (e.g. a future route not
+# yet added to prerender-routes.txt) and serves the app shell so Angular's router
+# can take over client-side, instead of Cloudflare returning a bare 404.
+/*    /index.html   200

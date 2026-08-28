@@ -1,0 +1,21 @@
+<section class="section-white">
+  <div class="wrap">
+    <span class="eyebrow">What we do</span>
+    <h2 style="font-size:clamp(28px,3.6vw,42px); margin-bottom:14px;">Our Services</h2>
+    <p class="sec-sub" style="margin:0 0 40px; text-align:left;">
+      From a single airport transfer to a full employee transport contract, RENT A DRIVE builds
+      the mobility solution around your requirement and budget.
+    </p>
+    <div class="why-grid">
+      <div class="why-item" *ngFor="let service of services">
+        <div>
+          <h4 style="font-size:17px; margin-bottom:8px;">{{ service.title }}</h4>
+          <p>{{ service.description }}</p>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:44px;">
+      <a routerLink="/contact" class="btn btn-orange">Talk to us about your requirement</a>
+    </div>
+  </div>
+</section>
