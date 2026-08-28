@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "redwapp",
+  "compatibility_date": "2026-08-28",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "dist/rentadrive-frontend/browser",
+    // Every known route (/, /about, /fleet, /services, /contact, /blog, /terms,
+    // /privacy) is prerendered to real static HTML at build time, so it's served
+    // directly. This setting only matters for anything outside that set (e.g. a
+    // future route not yet added to prerender-routes.txt) — it serves index.html
+    // so Angular's router can take over client-side instead of a bare 404.
+    // (Do NOT also add a public/_redirects catch-all for this — Workers Assets'
+    // own SPA handling conflicts with it and Cloudflare rejects the deploy with
+    // an "infinite loop" error.)
+    "not_found_handling": "single-page-application"
+  }
+}

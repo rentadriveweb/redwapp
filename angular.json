@@ -21,8 +21,7 @@
               "src/favicon.ico",
               "src/assets",
               { "glob": "robots.txt", "input": "public", "output": "/" },
-              { "glob": "sitemap.xml", "input": "public", "output": "/" },
-              { "glob": "_redirects", "input": "public", "output": "/" }
+              { "glob": "sitemap.xml", "input": "public", "output": "/" }
             ],
             "styles": ["src/styles.scss"],
             "scripts": [],
