@@ -8,5 +8,5 @@ export const environment = {
   // grab the access token from your dashboard, paste it here. Location
   // autocomplete on the checkout page falls back to plain typing (no
   // suggestions) when this is left blank — it doesn't break anything.
-  locationIqApiKey: ''
+  locationIqApiKey: 'pk.4afb28666c7994064899a5437efea773'
 };
