@@ -13,7 +13,7 @@
             <span>⚙ {{ car.transmission }}</span>
             <span>👤 {{ car.seats }} Seats</span>
           </div>
-          <a routerLink="/checkout" [queryParams]="{vehicle: car.id}" class="btn btn-orange">Book Now</a>
+          <a routerLink="/checkout" [state]="{vehicleId: car.id}" class="btn btn-orange">Book Now</a>
         </div>
       </div>
     </div>

@@ -42,7 +42,7 @@
             <p class="car-meta" *ngIf="vehicle.note">{{ vehicle.note }}</p>
           </ng-container>
 
-          <a routerLink="/checkout" [queryParams]="{vehicle: vehicle.id}" class="btn btn-orange" (click)="trackEnquiry(vehicle)">Book Now</a>
+          <a routerLink="/checkout" [state]="{vehicleId: vehicle.id}" class="btn btn-orange" (click)="trackEnquiry(vehicle)">Book Now</a>
         </div>
       </div>
     </div>

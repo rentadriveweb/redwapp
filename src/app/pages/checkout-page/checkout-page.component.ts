@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Vehicle } from '../../models/vehicle.model';
 import { FALLBACK_VEHICLES, localVehicleImage, dailyRate } from '../../data/vehicles.data';
@@ -31,11 +31,20 @@ export class CheckoutPageComponent implements OnInit {
   readonly minDateTime = new Date().toISOString().slice(0, 16);
 
   constructor(
-    private route: ActivatedRoute,
+    private router: Router,
     private fb: FormBuilder,
     private analytics: AnalyticsService,
     private seo: SeoService
   ) {
+    // Read the vehicle id from router navigation state (set via [state] on the
+    // "Book Now" links) rather than a query param, so the URL stays a clean
+    // /checkout with no ?vehicle=... in it. getCurrentNavigation() is only
+    // populated during the constructor phase of the navigation, hence doing
+    // this here rather than in ngOnInit.
+    const state = this.router.getCurrentNavigation()?.extras?.state as { vehicleId?: number } | undefined;
+    const found = state?.vehicleId ? FALLBACK_VEHICLES.find(v => v.id === state.vehicleId) : null;
+    if (found) this.vehicle = found;
+
     this.form = this.fb.group({
       pickupLocation: [this.locations[0], Validators.required],
       returnDifferentLocation: [false],
@@ -73,11 +82,6 @@ export class CheckoutPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const idParam = this.route.snapshot.queryParamMap.get('vehicle');
-    const id = idParam ? Number(idParam) : null;
-    const found = id ? FALLBACK_VEHICLES.find(v => v.id === id) : null;
-    if (found) this.vehicle = found;
-
     this.seo.setPage({
       title: `Book ${this.vehicle.name} — Rent A Drive Bangalore`,
       description: `Complete your booking details for the ${this.vehicle.name} — chauffeur-driven rental from Rent A Drive Bangalore.`,
