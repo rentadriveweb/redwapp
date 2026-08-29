@@ -143,7 +143,7 @@
           <div>
             <b>Pick-up</b>
             <small>{{ form.value.pickupLocation }}</small>
-            <small>{{ formatDate(form.value.pickupDateTime) }}</small>
+            <small *ngIf="form.value.pickupDateTime">{{ formatDate(form.value.pickupDateTime) }}</small>
           </div>
         </div>
         <div class="timeline-row">
