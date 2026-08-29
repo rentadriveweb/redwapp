@@ -1,11 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import {
+  AfterViewInit, Component, ElementRef, OnInit, QueryList, ViewChild, ViewChildren
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Vehicle } from '../../models/vehicle.model';
 import { FALLBACK_VEHICLES, localVehicleImage, dailyRate } from '../../data/vehicles.data';
 import { AnalyticsService } from '../../services/analytics.service';
 import { SeoService } from '../../services/seo.service';
+import { GoogleMapsLoaderService } from '../../services/google-maps-loader.service';
 
 const GST_RATE = 0.18;
 
@@ -14,7 +17,7 @@ const GST_RATE = 0.18;
     imports: [CommonModule, ReactiveFormsModule, RouterLink],
     templateUrl: './checkout-page.component.html'
 })
-export class CheckoutPageComponent implements OnInit {
+export class CheckoutPageComponent implements OnInit, AfterViewInit {
   vehicle: Vehicle = FALLBACK_VEHICLES[1]; // Swift Dzire — sensible default if no ?vehicle= id given
   form: FormGroup;
   submitted = false;
@@ -30,11 +33,17 @@ export class CheckoutPageComponent implements OnInit {
   // Nothing before "now" makes sense for a pick-up.
   readonly minDateTime = new Date().toISOString().slice(0, 16);
 
+  @ViewChild('pickupInput') private pickupInputRef?: ElementRef<HTMLInputElement>;
+  @ViewChild('dropoffInput') private dropoffInputRef?: ElementRef<HTMLInputElement>;
+  @ViewChildren('extraInput') private extraInputRefs?: QueryList<ElementRef<HTMLInputElement>>;
+  private readonly autocompletedInputs = new WeakSet<HTMLInputElement>();
+
   constructor(
     private router: Router,
     private fb: FormBuilder,
     private analytics: AnalyticsService,
-    private seo: SeoService
+    private seo: SeoService,
+    private mapsLoader: GoogleMapsLoaderService
   ) {
     // Read the vehicle id from router navigation state (set via [state] on the
     // "Book Now" links) rather than a query param, so the URL stays a clean
@@ -77,6 +86,53 @@ export class CheckoutPageComponent implements OnInit {
       path: '/checkout',
       // Per-visitor booking form, not content — shouldn't show up in search results.
       noindex: true
+    });
+  }
+
+  ngAfterViewInit(): void {
+    // Only attaches real address-search suggestions if environment.googleMapsApiKey
+    // is set — otherwise these fields just stay plain typed text with the
+    // datalist's 4 preset suggestions, no error, no broken UI.
+    this.mapsLoader.load().then((loaded) => {
+      if (!loaded) return;
+
+      if (this.pickupInputRef) {
+        this.attachAutocomplete(this.pickupInputRef.nativeElement, this.form.get('pickupLocation')!);
+      }
+      if (this.dropoffInputRef) {
+        this.attachAutocomplete(this.dropoffInputRef.nativeElement, this.form.get('dropoffLocation')!);
+      }
+
+      // Extra destination rows are added/removed dynamically, so attach to
+      // whatever's there now and again whenever the list changes.
+      this.attachToExtraInputs();
+      this.extraInputRefs?.changes.subscribe(() => this.attachToExtraInputs());
+    });
+  }
+
+  private attachToExtraInputs(): void {
+    this.extraInputRefs?.forEach((ref, i) => {
+      const control = this.additionalDropoffs.at(i);
+      if (control) this.attachAutocomplete(ref.nativeElement, control);
+    });
+  }
+
+  private attachAutocomplete(input: HTMLInputElement, control: AbstractControl): void {
+    if (this.autocompletedInputs.has(input)) return;
+    this.autocompletedInputs.add(input);
+
+    const autocomplete = new window.google.maps.places.Autocomplete(input, {
+      componentRestrictions: { country: 'in' },
+      fields: ['name', 'formatted_address']
+    });
+    autocomplete.addListener('place_changed', () => {
+      const place = autocomplete.getPlace();
+      const value =
+        place.name && place.formatted_address
+          ? `${place.name}, ${place.formatted_address}`
+          : place.formatted_address || place.name || input.value;
+      control.setValue(value);
+      control.markAsTouched();
     });
   }
 
