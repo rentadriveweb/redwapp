@@ -17,23 +17,27 @@
             <div class="error" *ngIf="f['pickupDateTime'].invalid && f['pickupDateTime'].touched">Required.</div>
           </div>
         </div>
+
+        <div class="field">
+          <label for="dropoffLocation">Drop-off Location</label>
+          <select id="dropoffLocation" formControlName="dropoffLocation">
+            <option *ngFor="let loc of locations" [value]="loc">{{ loc }}</option>
+          </select>
+        </div>
+
         <label class="checkbox-row">
-          <input type="checkbox" formControlName="returnDifferentLocation">
-          Return to a different location
+          <input type="checkbox" formControlName="multiDestination">
+          Drop-off in Multiple Destinations
         </label>
-        <div class="checkout-row" style="margin-top:16px;">
-          <div class="field">
-            <label for="dropoffLocation">Drop-off Location</label>
-            <select id="dropoffLocation" formControlName="dropoffLocation">
-              <option *ngFor="let loc of locations" [value]="loc">{{ loc }}</option>
+
+        <div class="location-list" *ngIf="form.value.multiDestination" formArrayName="additionalDropoffs">
+          <div class="location-row" *ngFor="let loc of additionalDropoffs.controls; let i = index">
+            <select [formControlName]="i">
+              <option *ngFor="let l of locations" [value]="l">{{ l }}</option>
             </select>
+            <button type="button" class="remove-location" (click)="removeLocation(i)" aria-label="Remove this location">✕</button>
           </div>
-          <div class="field">
-            <label for="dropoffDateTime">Drop-off Date &amp; Time</label>
-            <input id="dropoffDateTime" type="datetime-local" formControlName="dropoffDateTime" [attr.min]="form.value.pickupDateTime || minDateTime">
-            <div class="error" *ngIf="f['dropoffDateTime'].invalid && f['dropoffDateTime'].touched">Required.</div>
-            <div class="error" *ngIf="hasInvalidDateRange && f['dropoffDateTime'].touched">Drop-off must be after pick-up.</div>
-          </div>
+          <button type="button" class="add-location" (click)="addLocation()">+ Add Location</button>
         </div>
       </div>
 
@@ -133,16 +137,16 @@
         <div class="timeline-row">
           <span class="dot dropoff"></span>
           <div>
-            <b>{{ formatDate(form.value.dropoffDateTime) }}</b>
+            <b>Drop-off</b>
             <small>{{ form.getRawValue().dropoffLocation }}</small>
+            <small *ngFor="let loc of additionalDropoffs.controls">→ {{ loc.value }}</small>
           </div>
         </div>
-        <span class="duration-chip">{{ durationDays }} Day{{ durationDays > 1 ? 's' : '' }}</span>
       </div>
 
       <div class="summary-costs">
-        <div class="cost-row"><span>Base Rental ({{ durationDays }} Day{{ durationDays > 1 ? 's' : '' }})</span><span>₹{{ baseRate | number }} x {{ durationDays }}</span></div>
-        <div class="cost-row"><span>Unlimited KMs</span><span class="muted">Included</span></div>
+        <div class="cost-row"><span>Base Package (8 hrs/80kM)</span><span>₹{{ baseRate | number }}</span></div>
+        <div class="cost-row"><span>Extra Hours / Extra kms</span><span class="muted" *ngIf="vehicle.extraHourRate">₹{{ vehicle.extraHourRate | number }}/hr, ₹{{ vehicle.extraKmRate | number }}/km</span><span class="muted" *ngIf="!vehicle.extraHourRate">As per rate card</span></div>
         <div class="cost-row"><span>Taxes &amp; Fees (18% GST)</span><span>₹{{ taxes | number }}</span></div>
         <div class="cost-row total"><span>Total Amount</span><span>₹{{ total | number }}</span></div>
       </div>

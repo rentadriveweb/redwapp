@@ -243,9 +243,25 @@ header.nav{
 .checkout-form .field textarea:focus{outline:2px solid var(--orange); border-color:var(--orange);}
 .checkout-form .field .error{color:#c0362c; font-size:12px; margin-top:4px;}
 .checkout-form .field select:disabled{background:var(--grey-bg); color:var(--mute); cursor:not-allowed;}
-.checkbox-row{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--mute); margin-top:4px;}
+.checkbox-row{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--mute); margin-top:12px;}
 .checkbox-row input{accent-color:var(--orange); width:16px; height:16px;}
 .section-hint{font-size:12.5px; color:var(--mute); margin:-8px 0 16px;}
+
+.location-list{margin-top:14px; padding-left:2px;}
+.location-row{display:flex; gap:10px; align-items:center; margin-bottom:10px;}
+.location-row select{
+  flex:1; border:1px solid var(--border); border-radius:8px; padding:11px 12px; font-family:inherit; font-size:14px;
+}
+.remove-location{
+  flex:0 0 auto; width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:#fff;
+  color:var(--mute); cursor:pointer; font-size:14px;
+}
+.remove-location:hover{background:#fdeceb; color:#c0362c; border-color:#f3c5c1;}
+.add-location{
+  border:1.5px dashed var(--orange); background:transparent; color:var(--orange-dark); border-radius:8px;
+  padding:9px 16px; font-size:13.5px; font-weight:600; cursor:pointer;
+}
+.add-location:hover{background:rgba(47,143,127,0.08);}
 
 .checkout-footer{display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; padding-top:20px;}
 .checkout-badges{display:flex; gap:24px; flex-wrap:wrap;}
@@ -272,11 +288,7 @@ header.nav{
 .timeline-row .dot.pickup{background:var(--orange);}
 .timeline-row .dot.dropoff{background:#c0362c;}
 .timeline-row b{display:block; font-size:13.5px;}
-.timeline-row small{color:var(--mute); font-size:12px;}
-.duration-chip{
-  display:inline-block; background:rgba(47,143,127,0.1); color:var(--orange-dark); font-size:11.5px; font-weight:700;
-  border-radius:20px; padding:4px 12px; margin-left:20px;
-}
+.timeline-row small{display:block; color:var(--mute); font-size:12px;}
 .summary-costs{padding-bottom:16px; margin-bottom:16px; border-bottom:1px solid var(--border);}
 .cost-row{display:flex; justify-content:space-between; font-size:13.5px; color:var(--text); margin-bottom:10px;}
 .cost-row .muted{color:var(--orange-dark); font-weight:600;}

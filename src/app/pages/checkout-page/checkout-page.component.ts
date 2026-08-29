@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Vehicle } from '../../models/vehicle.model';
 import { FALLBACK_VEHICLES, localVehicleImage, dailyRate } from '../../data/vehicles.data';
 import { AnalyticsService } from '../../services/analytics.service';
@@ -47,10 +47,10 @@ export class CheckoutPageComponent implements OnInit {
 
     this.form = this.fb.group({
       pickupLocation: [this.locations[0], Validators.required],
-      returnDifferentLocation: [false],
-      dropoffLocation: [{ value: this.locations[0], disabled: true }, Validators.required],
       pickupDateTime: ['', Validators.required],
-      dropoffDateTime: ['', Validators.required],
+      dropoffLocation: [{ value: this.locations[0], disabled: true }, Validators.required],
+      multiDestination: [false],
+      additionalDropoffs: this.fb.array<FormControl<string>>([]),
 
       fullName: ['', [Validators.required, Validators.maxLength(120)]],
       email: ['', [Validators.required, Validators.email]],
@@ -64,18 +64,20 @@ export class CheckoutPageComponent implements OnInit {
     });
 
     // A chauffeur drives, so the customer only needs to say WHERE the car
-    // comes back to — same place by default, a different one only if asked.
-    this.form.get('returnDifferentLocation')!.valueChanges.subscribe((different: boolean) => {
+    // comes back to — same place as pick-up by default, a different one only
+    // if asked. Ticking "multiple destinations" lets them add extra stops.
+    this.form.get('multiDestination')!.valueChanges.subscribe((multi: boolean) => {
       const dropoff = this.form.get('dropoffLocation')!;
-      if (different) {
+      if (multi) {
         dropoff.enable({ emitEvent: false });
       } else {
         dropoff.setValue(this.form.value.pickupLocation, { emitEvent: false });
         dropoff.disable({ emitEvent: false });
+        this.additionalDropoffs.clear();
       }
     });
     this.form.get('pickupLocation')!.valueChanges.subscribe((loc: string) => {
-      if (!this.form.value.returnDifferentLocation) {
+      if (!this.form.value.multiDestination) {
         this.form.get('dropoffLocation')!.setValue(loc, { emitEvent: false });
       }
     });
@@ -95,27 +97,20 @@ export class CheckoutPageComponent implements OnInit {
     return this.form.controls;
   }
 
+  get additionalDropoffs(): FormArray<FormControl<string>> {
+    return this.form.get('additionalDropoffs') as FormArray<FormControl<string>>;
+  }
+
+  addLocation(): void {
+    this.additionalDropoffs.push(this.fb.control(this.locations[0], { nonNullable: true }));
+  }
+
+  removeLocation(index: number): void {
+    this.additionalDropoffs.removeAt(index);
+  }
+
   localImage(): string {
     return localVehicleImage(this.vehicle);
-  }
-
-  // Rough duration in whole days between the two datetime-local inputs.
-  // Minimum of 1 so the summary never shows a zero/negative rental.
-  get durationDays(): number {
-    const pickup = this.form.value.pickupDateTime;
-    const dropoff = this.form.value.dropoffDateTime;
-    if (!pickup || !dropoff) return 1;
-    const ms = new Date(dropoff).getTime() - new Date(pickup).getTime();
-    if (isNaN(ms) || ms <= 0) return 1;
-    return Math.max(1, Math.ceil(ms / (1000 * 60 * 60 * 24)));
-  }
-
-  // True once both dates are filled in and drop-off is actually after pick-up.
-  get hasInvalidDateRange(): boolean {
-    const pickup = this.form.value.pickupDateTime;
-    const dropoff = this.form.value.dropoffDateTime;
-    if (!pickup || !dropoff) return false;
-    return new Date(dropoff).getTime() <= new Date(pickup).getTime();
   }
 
   get baseRate(): number {
@@ -123,7 +118,7 @@ export class CheckoutPageComponent implements OnInit {
   }
 
   get subtotal(): number {
-    return this.baseRate * this.durationDays;
+    return this.baseRate;
   }
 
   get taxes(): number {
@@ -145,7 +140,7 @@ export class CheckoutPageComponent implements OnInit {
   // full trip request to the team over WhatsApp instead of pretending to
   // process a payment or move to a real "add-ons" step.
   onContinue(): void {
-    if (this.form.invalid || this.hasInvalidDateRange) {
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
@@ -153,15 +148,16 @@ export class CheckoutPageComponent implements OnInit {
     const v = this.form.getRawValue();
     this.analytics.trackEvent('checkout_continue', {
       vehicle_name: this.vehicle.name,
-      duration_days: this.durationDays,
       total: this.total
     });
+
+    const stops = [v.dropoffLocation, ...v.additionalDropoffs].join(' → ');
 
     const message =
       `Hi Rent A Drive, I'd like to book the ${this.vehicle.name}.\n\n` +
       `Pick-up: ${v.pickupLocation} at ${this.formatDate(v.pickupDateTime)}\n` +
-      `Drop-off: ${v.dropoffLocation} at ${this.formatDate(v.dropoffDateTime)}\n` +
-      `Estimated total: ₹${this.total.toLocaleString('en-IN')} (${this.durationDays} day(s))\n\n` +
+      `Drop-off: ${stops}\n` +
+      `Estimated total: ₹${this.total.toLocaleString('en-IN')} (8 hrs/80kM package)\n\n` +
       `Name: ${v.fullName}\nPhone: ${v.phone}\nEmail: ${v.email}\n` +
       `${v.idProofType}: ${v.idNumber}`;
 
