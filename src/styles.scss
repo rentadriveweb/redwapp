@@ -242,14 +242,15 @@ header.nav{
 .checkout-form .field select:focus,
 .checkout-form .field textarea:focus{outline:2px solid var(--orange); border-color:var(--orange);}
 .checkout-form .field .error{color:#c0362c; font-size:12px; margin-top:4px;}
-.checkout-form .field select:disabled{background:var(--grey-bg); color:var(--mute); cursor:not-allowed;}
+.checkout-form .field select:disabled,
+.checkout-form .field input:disabled{background:var(--grey-bg); color:var(--mute); cursor:not-allowed;}
 .checkbox-row{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--mute); margin-top:12px;}
 .checkbox-row input{accent-color:var(--orange); width:16px; height:16px;}
 .section-hint{font-size:12.5px; color:var(--mute); margin:-8px 0 16px;}
 
 .location-list{margin-top:14px; padding-left:2px;}
 .location-row{display:flex; gap:10px; align-items:center; margin-bottom:10px;}
-.location-row select{
+.location-row input{
   flex:1; border:1px solid var(--border); border-radius:8px; padding:11px 12px; font-family:inherit; font-size:14px;
 }
 .remove-location{

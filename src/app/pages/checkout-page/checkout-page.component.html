@@ -4,12 +4,14 @@
 
       <div class="checkout-section">
         <h3>1. Trip Details</h3>
+        <datalist id="locationOptions">
+          <option *ngFor="let loc of locations" [value]="loc"></option>
+        </datalist>
         <div class="checkout-row">
           <div class="field">
             <label for="pickupLocation">Pick-up Location</label>
-            <select id="pickupLocation" formControlName="pickupLocation">
-              <option *ngFor="let loc of locations" [value]="loc">{{ loc }}</option>
-            </select>
+            <input id="pickupLocation" type="text" formControlName="pickupLocation" list="locationOptions" placeholder="Type or pick a location">
+            <div class="error" *ngIf="f['pickupLocation'].invalid && f['pickupLocation'].touched">Please enter a pick-up location.</div>
           </div>
           <div class="field">
             <label for="pickupDateTime">Pick-up Date &amp; Time</label>
@@ -20,9 +22,8 @@
 
         <div class="field">
           <label for="dropoffLocation">Drop-off Location</label>
-          <select id="dropoffLocation" formControlName="dropoffLocation">
-            <option *ngFor="let loc of locations" [value]="loc">{{ loc }}</option>
-          </select>
+          <input id="dropoffLocation" type="text" formControlName="dropoffLocation" list="locationOptions" placeholder="Type or pick a location">
+          <div class="error" *ngIf="f['dropoffLocation'].invalid && f['dropoffLocation'].touched">Please enter a drop-off location.</div>
         </div>
 
         <label class="checkbox-row">
@@ -32,9 +33,7 @@
 
         <div class="location-list" *ngIf="form.value.multiDestination" formArrayName="additionalDropoffs">
           <div class="location-row" *ngFor="let loc of additionalDropoffs.controls; let i = index">
-            <select [formControlName]="i">
-              <option *ngFor="let l of locations" [value]="l">{{ l }}</option>
-            </select>
+            <input type="text" [formControlName]="i" list="locationOptions" placeholder="Type or pick a location">
             <button type="button" class="remove-location" (click)="removeLocation(i)" aria-label="Remove this location">✕</button>
           </div>
           <button type="button" class="add-location" (click)="addLocation()">+ Add Location</button>
