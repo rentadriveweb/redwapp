@@ -21,7 +21,7 @@
         </div>
 
         <div class="field">
-          <label for="dropoffLocation">Drop-off Location</label>
+          <label for="dropoffLocation">{{ form.value.multiDestination ? 'Destination 1' : 'Drop-off Location' }}</label>
           <input id="dropoffLocation" type="text" formControlName="dropoffLocation" list="locationOptions" placeholder="Type or pick a location">
           <div class="error" *ngIf="f['dropoffLocation'].invalid && f['dropoffLocation'].touched">Please enter a drop-off location.</div>
         </div>
@@ -33,10 +33,15 @@
 
         <div class="location-list" *ngIf="form.value.multiDestination" formArrayName="additionalDropoffs">
           <div class="location-row" *ngFor="let loc of additionalDropoffs.controls; let i = index">
-            <input type="text" [formControlName]="i" list="locationOptions" placeholder="Type or pick a location">
-            <button type="button" class="remove-location" (click)="removeLocation(i)" aria-label="Remove this location">✕</button>
+            <div class="field">
+              <label>Destination {{ i + 2 }}</label>
+              <div class="location-input-row">
+                <input type="text" [formControlName]="i" list="locationOptions" placeholder="Type or pick a location">
+                <button type="button" class="remove-location" (click)="removeLocation(i)" aria-label="Remove this destination">✕</button>
+              </div>
+            </div>
           </div>
-          <button type="button" class="add-location" (click)="addLocation()">+ Add Location</button>
+          <button type="button" class="add-location" (click)="addLocation()">+ Add Another Destination</button>
         </div>
       </div>
 
