@@ -4,7 +4,7 @@
     <p class="sec-sub">A sample of the fleet — every vehicle air-conditioned, inspected, and chauffeur-driven.</p>
     <div class="popular-grid">
       <div class="car-card" *ngFor="let car of cars">
-        <img [ngSrc]="car.image" [alt]="car.name + ' available for rent in Bangalore'" width="480" height="336" loading="lazy">
+        <img [ngSrc]="localImage(car)" [alt]="car.name + ' available for rent in Bangalore'" width="480" height="336" loading="lazy">
         <div class="car-body">
           <h4>{{ car.name }}</h4>
           <div class="price">₹{{ car.price8Hr | number }} <small>/ 8 hrs</small></div>
@@ -13,7 +13,7 @@
             <span>⚙ {{ car.transmission }}</span>
             <span>👤 {{ car.seats }} Seats</span>
           </div>
-          <a routerLink="/contact" class="btn btn-orange">Book Now</a>
+          <a routerLink="/checkout" [queryParams]="{vehicle: car.id}" class="btn btn-orange">Book Now</a>
         </div>
       </div>
     </div>

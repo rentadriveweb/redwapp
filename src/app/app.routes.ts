@@ -49,5 +49,11 @@ export const routes: Routes = [
       import('./pages/privacy-page/privacy-page.component').then(m => m.PrivacyPageComponent),
     title: 'Privacy Policy — Rent A Drive Bangalore'
   },
+  {
+    path: 'checkout',
+    loadComponent: () =>
+      import('./pages/checkout-page/checkout-page.component').then(m => m.CheckoutPageComponent),
+    title: 'Complete Your Booking — Rent A Drive Bangalore'
+  },
   { path: '**', redirectTo: '' }
 ];
