@@ -4,13 +4,10 @@
 
       <div class="checkout-section">
         <h3>1. Trip Details</h3>
-        <datalist id="locationOptions">
-          <option *ngFor="let loc of locations" [value]="loc"></option>
-        </datalist>
         <div class="checkout-row">
           <div class="field">
             <label for="pickupLocation">Pick-up Location</label>
-            <input id="pickupLocation" #pickupInput type="text" formControlName="pickupLocation" list="locationOptions" placeholder="Type or pick a location">
+            <app-location-input formControlName="pickupLocation"></app-location-input>
             <div class="error" *ngIf="f['pickupLocation'].invalid && f['pickupLocation'].touched">Please enter a pick-up location.</div>
           </div>
           <div class="field">
@@ -21,8 +18,8 @@
         </div>
 
         <div class="field">
-          <label for="dropoffLocation">{{ form.value.multiDestination ? 'Destination 1' : 'Drop-off Location' }}</label>
-          <input id="dropoffLocation" #dropoffInput type="text" formControlName="dropoffLocation" list="locationOptions" placeholder="Type or pick a location">
+          <label>{{ form.value.multiDestination ? 'Destination 1' : 'Drop-off Location' }}</label>
+          <app-location-input formControlName="dropoffLocation"></app-location-input>
           <div class="error" *ngIf="f['dropoffLocation'].invalid && f['dropoffLocation'].touched">Please enter a drop-off location.</div>
         </div>
 
@@ -36,7 +33,7 @@
             <div class="field">
               <label>Destination {{ i + 2 }}</label>
               <div class="location-input-row">
-                <input type="text" #extraInput [formControlName]="i" list="locationOptions" placeholder="Type or pick a location">
+                <app-location-input [formControlName]="i"></app-location-input>
                 <button type="button" class="remove-location" (click)="removeLocation(i)" aria-label="Remove this destination">✕</button>
               </div>
             </div>

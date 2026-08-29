@@ -250,10 +250,29 @@ header.nav{
 
 .location-list{margin-top:14px; padding-left:2px;}
 .location-row{margin-bottom:14px;}
-.location-input-row{display:flex; gap:10px; align-items:center;}
-.location-input-row input{
-  flex:1; border:1px solid var(--border); border-radius:8px; padding:11px 12px; font-family:inherit; font-size:14px;
+.location-input-row{display:flex; gap:10px; align-items:flex-start;}
+.location-input-row app-location-input{flex:1;}
+
+/* Location autocomplete (LocationIQ) — app-location-input is a custom
+   element rendered by LocationInputComponent; style it via plain descendant
+   selectors since this stylesheet is global, not scoped to that component. */
+app-location-input{display:block; width:100%;}
+.location-autocomplete{position:relative;}
+.location-autocomplete input{
+  width:100%; border:1px solid var(--border); border-radius:8px; padding:11px 12px; font-family:inherit; font-size:14px; color:var(--text);
 }
+.location-autocomplete input:focus{outline:2px solid var(--orange); border-color:var(--orange);}
+.location-autocomplete input:disabled{background:var(--grey-bg); color:var(--mute); cursor:not-allowed;}
+.location-suggestions{
+  position:absolute; top:calc(100% + 4px); left:0; right:0; background:#fff; border:1px solid var(--border);
+  border-radius:8px; box-shadow:0 10px 26px rgba(0,0,0,0.12); max-height:220px; overflow-y:auto; z-index:20;
+  list-style:none;
+}
+.location-suggestions li{padding:10px 12px; font-size:13.5px; cursor:pointer; border-bottom:1px solid var(--border);}
+.location-suggestions li:last-child{border-bottom:none;}
+.location-suggestions li:hover{background:var(--grey-bg);}
+.location-loading{position:absolute; top:calc(100% + 4px); left:2px; font-size:11.5px; color:var(--mute); z-index:19;}
+
 .remove-location{
   flex:0 0 auto; width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:#fff;
   color:var(--mute); cursor:pointer; font-size:14px;
