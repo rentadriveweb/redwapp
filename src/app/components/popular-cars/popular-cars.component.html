@@ -7,7 +7,7 @@
         <img [ngSrc]="localImage(car)" [alt]="car.name + ' available for rent in Bangalore'" width="480" height="336" loading="lazy">
         <div class="car-body">
           <h4>{{ car.name }}</h4>
-          <div class="price">₹{{ car.price8Hr | number }} <small>/ 8 hrs</small></div>
+          <div class="price">₹{{ car.price8Hr | number }} <small>/ 8 hrs/80kM</small></div>
           <div class="car-specs">
             <span>⛽ {{ car.fuel }}</span>
             <span>⚙ {{ car.transmission }}</span>

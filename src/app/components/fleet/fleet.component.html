@@ -25,7 +25,7 @@
           <h4>{{ vehicle.name }}</h4>
 
           <ng-container *ngIf="vehicle.price8Hr as p8">
-            <div class="price">₹{{ p8 | number }} <small>for 8 hrs</small></div>
+            <div class="price">₹{{ p8 | number }} <small>for 8 hrs/80kM</small></div>
             <div class="car-meta">
               <span>Extra Hours: ₹{{ vehicle.extraHourRate | number }}</span>
               <span>Extra kms: ₹{{ vehicle.extraKmRate | number }}</span>
