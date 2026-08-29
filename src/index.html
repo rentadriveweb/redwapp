@@ -9,6 +9,35 @@
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
+  <!-- Structured data (schema.org). This is static across the whole site since
+       the business identity doesn't change per-page; per-page title/description/
+       canonical are still set dynamically by SeoService on each route. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutoRental",
+    "name": "Rent A Drive",
+    "url": "https://www.rentadrive.in/",
+    "logo": "https://www.rentadrive.in/assets/images/logo-large.png",
+    "image": "https://www.rentadrive.in/assets/images/logo-large.png",
+    "telephone": "+91-99000-10356",
+    "email": "bookings@rentadrive.in",
+    "foundingDate": "2003",
+    "areaServed": "Bangalore, Karnataka, India",
+    "sameAs": [
+      "https://www.facebook.com/profile.php?id=100076734291799"
+    ],
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "No :06 1st Floor, No .20, Hoorain Arcade, 1st Cross, Kempanna Main Road, Vignanagar",
+      "addressLocality": "Bangalore",
+      "addressRegion": "Karnataka",
+      "postalCode": "560075",
+      "addressCountry": "IN"
+    }
+  }
+  </script>
+
   <!-- Google Tag Manager
        Replace GTM-XXXXXXX with your real container ID (also set environment.gtmId).
        GA4 is configured as a tag inside GTM rather than loaded separately here,

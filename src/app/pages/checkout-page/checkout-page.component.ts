@@ -81,7 +81,9 @@ export class CheckoutPageComponent implements OnInit {
     this.seo.setPage({
       title: `Book ${this.vehicle.name} — Rent A Drive Bangalore`,
       description: `Complete your booking details for the ${this.vehicle.name} — chauffeur-driven rental from Rent A Drive Bangalore.`,
-      path: '/checkout'
+      path: '/checkout',
+      // Per-visitor booking form, not content — shouldn't show up in search results.
+      noindex: true
     });
   }
 

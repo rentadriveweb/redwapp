@@ -14,6 +14,9 @@ export interface PageSeoConfig {
   image?: string;
   /** Optional override, defaults to 'website' */
   ogType?: string;
+  /** Set true for pages that shouldn't appear in search results (e.g. the
+   * per-visitor checkout form) — adds <meta name="robots" content="noindex, follow">. */
+  noindex?: boolean;
 }
 
 /**
@@ -33,12 +36,13 @@ export class SeoService {
 
   setPage(config: PageSeoConfig): void {
     const fullTitle = config.title;
-    const url = `${environment.siteUrl}${config.path === '/' ? '' : config.path}`;
+    const url = config.path === '/' ? `${environment.siteUrl}/` : `${environment.siteUrl}${config.path}`;
     const image = config.image ?? this.defaultImage;
 
     this.titleService.setTitle(fullTitle);
 
     this.setTag('name', 'description', config.description);
+    this.setTag('name', 'robots', config.noindex ? 'noindex, follow' : 'index, follow');
 
     // Open Graph
     this.setTag('property', 'og:title', fullTitle);
