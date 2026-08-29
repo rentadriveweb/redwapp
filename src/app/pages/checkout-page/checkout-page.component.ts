@@ -48,7 +48,7 @@ export class CheckoutPageComponent implements OnInit {
     this.form = this.fb.group({
       pickupLocation: [this.locations[0], Validators.required],
       pickupDateTime: ['', Validators.required],
-      dropoffLocation: [{ value: this.locations[0], disabled: true }, Validators.required],
+      dropoffLocation: [this.locations[0], Validators.required],
       multiDestination: [false],
       additionalDropoffs: this.fb.array<FormControl<string>>([]),
 
@@ -63,23 +63,10 @@ export class CheckoutPageComponent implements OnInit {
       address: ['', Validators.required]
     });
 
-    // A chauffeur drives, so the customer only needs to say WHERE the car
-    // comes back to — same place as pick-up by default, a different one only
-    // if asked. Ticking "multiple destinations" lets them add extra stops.
+    // "Multiple Destinations" only controls whether the extra-stops list is
+    // shown — Drop-off Location itself is always a free, editable field.
     this.form.get('multiDestination')!.valueChanges.subscribe((multi: boolean) => {
-      const dropoff = this.form.get('dropoffLocation')!;
-      if (multi) {
-        dropoff.enable({ emitEvent: false });
-      } else {
-        dropoff.setValue(this.form.value.pickupLocation, { emitEvent: false });
-        dropoff.disable({ emitEvent: false });
-        this.additionalDropoffs.clear();
-      }
-    });
-    this.form.get('pickupLocation')!.valueChanges.subscribe((loc: string) => {
-      if (!this.form.value.multiDestination) {
-        this.form.get('dropoffLocation')!.setValue(loc, { emitEvent: false });
-      }
+      if (!multi) this.additionalDropoffs.clear();
     });
   }
 
