@@ -242,6 +242,7 @@ header.nav{
 .checkout-form .field select:focus,
 .checkout-form .field textarea:focus{outline:2px solid var(--orange); border-color:var(--orange);}
 .checkout-form .field .error{color:#c0362c; font-size:12px; margin-top:4px;}
+.checkout-form .field .field-hint{color:var(--mute); font-size:11.5px; margin-top:4px;}
 .checkout-form .field select:disabled,
 .checkout-form .field input:disabled{background:var(--grey-bg); color:var(--mute); cursor:not-allowed;}
 .checkbox-row{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--mute); margin-top:12px;}

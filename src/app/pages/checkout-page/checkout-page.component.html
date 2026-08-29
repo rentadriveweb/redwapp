@@ -83,11 +83,22 @@
             </select>
           </div>
         </div>
+        <div class="checkout-row" *ngIf="f['idProofType'].value === 'Other'">
+          <div class="field">
+            <label for="otherDocumentName">Specify Document</label>
+            <input id="otherDocumentName" type="text" formControlName="otherDocumentName" placeholder="e.g. PAN Card, Driving Licence">
+            <div class="error" *ngIf="f['otherDocumentName'].invalid && f['otherDocumentName'].touched">Please specify the document type.</div>
+          </div>
+        </div>
+
         <div class="checkout-row">
           <div class="field">
             <label for="idNumber">ID Number</label>
-            <input id="idNumber" type="text" formControlName="idNumber" placeholder="1234 5678 9012">
-            <div class="error" *ngIf="f['idNumber'].invalid && f['idNumber'].touched">Required.</div>
+            <input id="idNumber" type="text" formControlName="idNumber" [placeholder]="idProofFormats[f['idProofType'].value].placeholder">
+            <div class="field-hint">Format: {{ idProofFormats[f['idProofType'].value].hint }}</div>
+            <div class="error" *ngIf="f['idNumber'].invalid && f['idNumber'].touched">
+              Please enter a valid {{ f['idProofType'].value }} number ({{ idProofFormats[f['idProofType'].value].hint }}).
+            </div>
           </div>
           <div class="field">
             <label for="address">Address</label>

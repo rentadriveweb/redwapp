@@ -10,6 +10,23 @@ import { LocationInputComponent } from '../../components/location-input/location
 
 const GST_RATE = 0.18;
 
+interface IdProofFormat {
+  pattern: RegExp;
+  placeholder: string;
+  hint: string;
+}
+
+// Real-world formats for each Indian ID type, used to validate + guide the
+// ID Number field as the customer switches ID Proof.
+const ID_PROOF_FORMATS: Record<string, IdProofFormat> = {
+  'Aadhar Card': { pattern: /^\d{4}\s?\d{4}\s?\d{4}$/, placeholder: '1234 5678 9012', hint: '12 digits' },
+  'Passport': { pattern: /^[A-Za-z]\d{7}$/, placeholder: 'A1234567', hint: '1 letter followed by 7 digits' },
+  'Voter ID': { pattern: /^[A-Za-z]{3}\d{7}$/, placeholder: 'ABC1234567', hint: '3 letters followed by 7 digits' },
+  // "Other" covers anything (PAN, driving licence, ration card, etc.) — no
+  // fixed shape, so only require it's non-empty.
+  'Other': { pattern: /^.+$/, placeholder: 'Document number', hint: 'Any government-issued ID number' }
+};
+
 @Component({
     selector: 'app-checkout-page',
     imports: [CommonModule, ReactiveFormsModule, RouterLink, LocationInputComponent],
@@ -20,7 +37,8 @@ export class CheckoutPageComponent implements OnInit {
   form: FormGroup;
   submitted = false;
 
-  readonly idProofTypes = ['Aadhar Card', 'Passport', 'Voter ID'];
+  readonly idProofTypes = ['Aadhar Card', 'Passport', 'Voter ID', 'Other'];
+  readonly idProofFormats = ID_PROOF_FORMATS;
 
   // Nothing before "now" makes sense for a pick-up.
   readonly minDateTime = new Date().toISOString().slice(0, 16);
@@ -54,7 +72,8 @@ export class CheckoutPageComponent implements OnInit {
       dateOfBirth: ['', Validators.required],
       nationality: ['Indian', Validators.required],
       idProofType: [this.idProofTypes[0], Validators.required],
-      idNumber: ['', Validators.required],
+      idNumber: ['', [Validators.required, Validators.pattern(ID_PROOF_FORMATS[this.idProofTypes[0]].pattern)]],
+      otherDocumentName: [''],
       address: ['', Validators.required]
     });
 
@@ -62,6 +81,24 @@ export class CheckoutPageComponent implements OnInit {
     // shown — Drop-off Location itself is always a free, editable field.
     this.form.get('multiDestination')!.valueChanges.subscribe((multi: boolean) => {
       if (!multi) this.additionalDropoffs.clear();
+    });
+
+    // ID Number's expected format (and whether "specify document" is
+    // required) depends entirely on which ID Proof type is selected.
+    const idNumber = this.form.get('idNumber')!;
+    const otherDocumentName = this.form.get('otherDocumentName')!;
+    this.form.get('idProofType')!.valueChanges.subscribe((type: string) => {
+      const format = ID_PROOF_FORMATS[type];
+      idNumber.setValidators([Validators.required, Validators.pattern(format.pattern)]);
+      idNumber.updateValueAndValidity();
+
+      if (type === 'Other') {
+        otherDocumentName.setValidators([Validators.required]);
+      } else {
+        otherDocumentName.clearValidators();
+        otherDocumentName.setValue('');
+      }
+      otherDocumentName.updateValueAndValidity();
     });
   }
 
@@ -134,6 +171,7 @@ export class CheckoutPageComponent implements OnInit {
     });
 
     const stops = [v.dropoffLocation, ...v.additionalDropoffs].join(' → ');
+    const idLabel = v.idProofType === 'Other' ? v.otherDocumentName : v.idProofType;
 
     const message =
       `Hi Rent A Drive, I'd like to book the ${this.vehicle.name}.\n\n` +
@@ -141,7 +179,7 @@ export class CheckoutPageComponent implements OnInit {
       `Drop-off: ${stops}\n` +
       `Estimated total: ₹${this.total.toLocaleString('en-IN')} (8 hrs/80kM package)\n\n` +
       `Name: ${v.fullName}\nPhone: ${v.phone}\nEmail: ${v.email}\n` +
-      `${v.idProofType}: ${v.idNumber}`;
+      `${idLabel}: ${v.idNumber}`;
 
     const whatsappLink = 'https://wa.me/919900010356?text=' + encodeURIComponent(message);
     window.open(whatsappLink, '_blank', 'noopener');
