@@ -17,6 +17,7 @@ const GST_RATE = 0.18;
 export class CheckoutPageComponent implements OnInit {
   vehicle: Vehicle = FALLBACK_VEHICLES[1]; // Swift Dzire — sensible default if no ?vehicle= id given
   form: FormGroup;
+  submitted = false;
 
   readonly locations = [
     'Kempegowda International Airport (BLR)',
@@ -24,7 +25,10 @@ export class CheckoutPageComponent implements OnInit {
     'Vignanagar (Head Office)',
     'Jayanagar (Branch Office)'
   ];
-  readonly idProofTypes = ['Aadhar Card', 'Passport', 'Voter ID', 'Driving Licence'];
+  readonly idProofTypes = ['Aadhar Card', 'Passport', 'Voter ID'];
+
+  // Nothing before "now" makes sense for a pick-up.
+  readonly minDateTime = new Date().toISOString().slice(0, 16);
 
   constructor(
     private route: ActivatedRoute,
@@ -34,8 +38,8 @@ export class CheckoutPageComponent implements OnInit {
   ) {
     this.form = this.fb.group({
       pickupLocation: [this.locations[0], Validators.required],
-      dropoffLocation: [this.locations[0], Validators.required],
       returnDifferentLocation: [false],
+      dropoffLocation: [{ value: this.locations[0], disabled: true }, Validators.required],
       pickupDateTime: ['', Validators.required],
       dropoffDateTime: ['', Validators.required],
 
@@ -43,15 +47,28 @@ export class CheckoutPageComponent implements OnInit {
       email: ['', [Validators.required, Validators.email]],
       phone: ['', [Validators.required, Validators.pattern(/^[0-9+\-\s()]{7,20}$/)]],
 
-      sameAsAbove: [true],
-      licenseNumber: [''],
-      licenseExpiry: [''],
-      dateOfBirth: [''],
+      dateOfBirth: ['', Validators.required],
+      nationality: ['Indian', Validators.required],
+      idProofType: [this.idProofTypes[0], Validators.required],
+      idNumber: ['', Validators.required],
+      address: ['', Validators.required]
+    });
 
-      nationality: ['Indian'],
-      idProofType: [this.idProofTypes[0]],
-      idNumber: [''],
-      address: ['']
+    // A chauffeur drives, so the customer only needs to say WHERE the car
+    // comes back to — same place by default, a different one only if asked.
+    this.form.get('returnDifferentLocation')!.valueChanges.subscribe((different: boolean) => {
+      const dropoff = this.form.get('dropoffLocation')!;
+      if (different) {
+        dropoff.enable({ emitEvent: false });
+      } else {
+        dropoff.setValue(this.form.value.pickupLocation, { emitEvent: false });
+        dropoff.disable({ emitEvent: false });
+      }
+    });
+    this.form.get('pickupLocation')!.valueChanges.subscribe((loc: string) => {
+      if (!this.form.value.returnDifferentLocation) {
+        this.form.get('dropoffLocation')!.setValue(loc, { emitEvent: false });
+      }
     });
   }
 
@@ -87,6 +104,14 @@ export class CheckoutPageComponent implements OnInit {
     return Math.max(1, Math.ceil(ms / (1000 * 60 * 60 * 24)));
   }
 
+  // True once both dates are filled in and drop-off is actually after pick-up.
+  get hasInvalidDateRange(): boolean {
+    const pickup = this.form.value.pickupDateTime;
+    const dropoff = this.form.value.dropoffDateTime;
+    if (!pickup || !dropoff) return false;
+    return new Date(dropoff).getTime() <= new Date(pickup).getTime();
+  }
+
   get baseRate(): number {
     return dailyRate(this.vehicle);
   }
@@ -114,12 +139,12 @@ export class CheckoutPageComponent implements OnInit {
   // full trip request to the team over WhatsApp instead of pretending to
   // process a payment or move to a real "add-ons" step.
   onContinue(): void {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.hasInvalidDateRange) {
       this.form.markAllAsTouched();
       return;
     }
 
-    const v = this.form.value;
+    const v = this.form.getRawValue();
     this.analytics.trackEvent('checkout_continue', {
       vehicle_name: this.vehicle.name,
       duration_days: this.durationDays,
@@ -131,9 +156,11 @@ export class CheckoutPageComponent implements OnInit {
       `Pick-up: ${v.pickupLocation} at ${this.formatDate(v.pickupDateTime)}\n` +
       `Drop-off: ${v.dropoffLocation} at ${this.formatDate(v.dropoffDateTime)}\n` +
       `Estimated total: ₹${this.total.toLocaleString('en-IN')} (${this.durationDays} day(s))\n\n` +
-      `Name: ${v.fullName}\nPhone: ${v.phone}\nEmail: ${v.email}`;
+      `Name: ${v.fullName}\nPhone: ${v.phone}\nEmail: ${v.email}\n` +
+      `${v.idProofType}: ${v.idNumber}`;
 
     const whatsappLink = 'https://wa.me/919900010356?text=' + encodeURIComponent(message);
     window.open(whatsappLink, '_blank', 'noopener');
+    this.submitted = true;
   }
 }
